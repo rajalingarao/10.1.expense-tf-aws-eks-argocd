@@ -1,7 +1,7 @@
 # How to delete unnecessary files: 
 
 ```
-for d in 00-vpc/ 10-sg/ 20-db/ 30-bastion/ 40-eks/ 50-acm/ 60-ingress-alb/ 70-ecr/ ; do
+for d in 00-vpc/ 10-sg/ 30-bastion/ 40-eks/; do
   echo "Removing from $d:"
   echo "  $d/.terraform"
   echo "  $d/.terraform.lock.hcl"
@@ -9,29 +9,19 @@ for d in 00-vpc/ 10-sg/ 20-db/ 30-bastion/ 40-eks/ 50-acm/ 60-ingress-alb/ 70-ec
   echo "deleted files from $d"
 done
 ```
-
-
-# Project consists of below componets:
-    9.20.expense-tf-aws-eks-JenkinsCICD
-    9.21.tf-aws-eks-tools-jenkins
-    9.22.Jenkins-backend-eks
-    9.23.Jenkins-frontend-eks
-
-* Here we are docker containerization for building docker images, deploying using kubernetes with helm charts. not doing scanning here.
-
 # Infrastructure creation and deletion
 
 ```
-for i in 00-vpc/ 10-sg/ 20-db/ 30-bastion/ 40-eks/ 50-acm/ 60-ingress-alb/ 70-ecr/ ; do cd $i; terraform init -reconfigure; cd .. ; done 
+for i in 00-vpc/ 10-sg/ 30-bastion/ 40-eks/ ; do cd $i; terraform init; cd .. ; done 
 ```
 ```
-for i in 00-vpc/ 10-sg/ 20-db/ 30-bastion/ 40-eks/ 50-acm/ 60-ingress-alb/ 70-ecr/  ; do cd $i; terraform plan; cd .. ; done 
+for i in 00-vpc/ 10-sg/ 30-bastion/ 40-eks/  ; do cd $i; terraform plan; cd .. ; done 
 ```
 ```
-for i in 00-vpc/ 10-sg/ 20-db/ 30-bastion/ 40-eks/ 50-acm/ 60-ingress-alb/ 70-ecr/ ; do cd $i; terraform apply -auto-approve; cd .. ; done 
+for i in 00-vpc/ 10-sg/ 30-bastion/ 40-eks/  ; do cd $i; terraform apply -auto-approve; cd .. ; done 
 ```
 ```
-for i in  70-ecr/ 60-ingress-alb/ 50-acm/ 40-eks/ 30-bastion/ 20-db/ 10-sg/ 00-vpc/; do cd $i; terraform destroy -auto-approve; cd .. ; done 
+for i in 40-eks/ 30-bastion/ 10-sg/ 00-vpc/; do cd $i; terraform destroy -auto-approve; cd .. ; done 
 ```
 
 # Infrastructure

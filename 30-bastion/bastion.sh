@@ -1,31 +1,29 @@
 #!/bin/bash
 
-USERID=$(id -u)
-TIMESTAMP=$(date +%F-%H-%M-%S)
-SCRIPT_NAME=$(echo $0 | cut -d "." -f1)
-LOGFILE=/tmp/$SCRIPT_NAME-$TIMESTAMP.log
-R="\e[31m"
-G="\e[32m"
-Y="\e[33m"
-N="\e[0m"
+#resize disk from 20GB to 50GB
+growpart /dev/nvme0n1 4
 
-VALIDATE(){
-   if [ $1 -ne 0 ]
-   then
-        echo -e "$2...$R FAILURE $N"
-        exit 1
-    else
-        echo -e "$2...$G SUCCESS $N"
-    fi
-}
+lvextend -L +20G /dev/mapper/RootVG-homeVol
+lvextend -L +20G /dev/mapper/RootVG-varVol
+lvextend -l +100%FREE /dev/mapper/RootVG-varTmpVol
 
-if [ $USERID -ne 0 ]
-then
-    echo "Please run this script with root access."
-    exit 1 # manually exit if error comes.
-else
-    echo "You are super user."
-fi
+xfs_growfs /home
+xfs_growfs /var/tmp
+xfs_growfs /var
+
+# Java 21 installation
+yum install java-21-openjdk -y
+
+# Terraform Installation
+yum install -y yum-utils
+yum-config-manager --add-repo https://rpm.releases.hashicorp.com/RHEL/hashicorp.repo
+yum -y install terraform
+
+# NodeJs installation
+dnf module disable nodejs -y
+dnf module enable nodejs:20 -y
+dnf install nodejs -y
+yum install zip -y
 
 # docker
 yum install -y yum-utils
@@ -34,45 +32,13 @@ yum install docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-co
 systemctl start docker
 systemctl enable docker
 usermod -aG docker ec2-user
-VALIDATE $? "Docker installation"
 
-# ec2 instance creation request for Docker expense project
-# =============================================
-# RHEL-9-DevOps-Practice
-# t3.micro
-# allow-everything
-# 50 GB
-echo "******* Resize EBS Storage - start **************"
-lsblk 
-sudo growpart /dev/nvme0n1 4  #t3.micro used only
-sudo lvextend -l +50%FREE /dev/RootVG/rootVol 
-sudo lvextend -l +50%FREE /dev/RootVG/varVol 
-sudo xfs_growfs / 
-sudo xfs_growfs /var 
-echo "******* Resize EBS Storage - completed **************"
-
-# eksctl
-curl --silent --location "https://github.com/weaveworks/eksctl/releases/latest/download/eksctl_$(uname -s)_amd64.tar.gz" | tar xz -C /tmp
-mv /tmp/eksctl /usr/local/bin
-eksctl version
-VALIDATE $? "eksctl installation"
-
-# kubectl
-curl -O https://s3.us-west-2.amazonaws.com/amazon-eks/1.30.0/2024-05-12/bin/linux/amd64/kubectl
-chmod +x ./kubectl
-mv kubectl /usr/local/bin/kubectl
-VALIDATE $? "kubectl installation"
-
-# Helm
+#helm installation
 curl -fsSL -o get_helm.sh https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3
 chmod 700 get_helm.sh
 ./get_helm.sh
-VALIDATE $? "helm installation"
 
-dnf install mysql -y
-VALIDATE $? "MySQL installation"
-
-#kubens
-git clone https://github.com/ahmetb/kubectx /opt/kubectx
-ln -s /opt/kubectx/kubens /usr/local/bin/kubens
-VALIDATE $? "kubens installation"
+#kubectl installation 
+curl -O https://s3.us-west-2.amazonaws.com/amazon-eks/1.34.1/2025-09-19/bin/linux/amd64/kubectl
+chmod +x kubectl
+sudo mv kubectl /usr/local/bin/

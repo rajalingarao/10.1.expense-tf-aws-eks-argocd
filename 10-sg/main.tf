@@ -97,23 +97,23 @@ resource "aws_security_group_rule" "node_vpc" { # expense-vpc
     security_group_id = module.node.sg_id  
 }
 # #RDS accepting connections from bastion
-resource "aws_security_group_rule" "db_bastion" {
-    type = "ingress"
-    from_port = 3306
-    to_port =  3306
-    protocol = "tcp" # All traffic
-    source_security_group_id = module.bastion.sg_id # source is where you are getting traffic from.
-    security_group_id = module.db.sg_id  
-}
+# resource "aws_security_group_rule" "db_bastion" {
+#     type = "ingress"
+#     from_port = 3306
+#     to_port =  3306
+#     protocol = "tcp" # All traffic
+#     source_security_group_id = module.bastion.sg_id # source is where you are getting traffic from.
+#     security_group_id = module.db.sg_id  
+# }
 # #DB should accept connections from EKS nodes
-resource "aws_security_group_rule" "db_node" {
-    type = "ingress"
-    from_port = 3306
-    to_port =  3306
-    protocol = "tcp" # All traffic
-    source_security_group_id = module.node.sg_id # source is where you are getting traffic from.
-    security_group_id = module.db.sg_id  
-}
+# resource "aws_security_group_rule" "db_node" {
+#     type = "ingress"
+#     from_port = 3306
+#     to_port =  3306
+#     protocol = "tcp" # All traffic
+#     source_security_group_id = module.node.sg_id # source is where you are getting traffic from.
+#     security_group_id = module.db.sg_id  
+# }
 #Ingress ALB accepting traffic on 443
 # resource "aws_security_group_rule" "ingress_public_https" {
 #     type = "ingress"

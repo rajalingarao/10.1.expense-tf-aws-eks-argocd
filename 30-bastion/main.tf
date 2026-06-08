@@ -1,4 +1,3 @@
-
 module "bastion" {
     source  = "terraform-aws-modules/ec2-instance/aws"
     name ="${var.project_name}-${var.environment}-bastion"
@@ -8,8 +7,6 @@ module "bastion" {
     #Convert StringList to list and get first element
     #subnet_id = element(split(",",data.aws_ssm_parameter.public_subnet_ids.value),0)
     subnet_id = local.public_subnet_id
-   # iam_instance_profile   = aws_iam_instance_profile.profile.name
-    
     user_data = file("bastion.sh")
     ami   = data.aws_ami.ami_info.id
     tags =merge(
@@ -22,7 +19,7 @@ module "bastion" {
 module "records" {
   source  = "terraform-aws-modules/route53/aws//modules/records"
   version = "2.11.1"
-  #zone_name = var.zone_name
+  zone_id = var.zone_id
   records = [
     {
         name    = "bastion"
